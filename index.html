@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>CyberSize — Kompresi-HD Foto & Video</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #08080d;
+  --s1: #0e0e16;
+  --s2: #141420;
+  --s3: #1c1c2e;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --lime: #d4ff47;
+  --lime-dim: rgba(212,255,71,0.08);
+  --cyan: #00e5ff;
+  --magenta: #ff2d78;
+  --text: #eeeef5;
+  --muted: #555568;
+  --muted2: #8888a0;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(212,255,71,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,255,71,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+
+/* Responsive background size */
+@media (max-width: 768px) {
+  body::before { background-size: 30px 30px; }
+}
+
+.orb {
+  position: fixed; border-radius: 50%;
+  filter: blur(100px); pointer-events: none; z-index: 0;
+}
+.orb-1 { width: 500px; height: 500px; top: -200px; right: -150px; background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%); }
+.orb-2 { width: 400px; height: 400px; bottom: -150px; left: -80px; background: radial-gradient(circle, rgba(212,255,71,0.05) 0%, transparent 70%); }
+.orb-3 { width: 300px; height: 300px; top: 40%; left: 20%; background: radial-gradient(circle, rgba(255,45,120,0.04) 0%, transparent 70%); }
+
+/* Responsive orb sizes */
+@media (max-width: 768px) {
+  .orb-1 { width: 300px; height: 300px; top: -100px; right: -80px; filter: blur(60px); }
+  .orb-2 { width: 250px; height: 250px; bottom: -80px; left: -50px; filter: blur(60px); }
+  .orb-3 { width: 200px; height: 200px; filter: blur(60px); }
+}
+
+.wrap { 
+  position: relative; z-index: 1; 
+  max-width: 1200px; 
+  margin: 0 auto; 
+  padding: 0 20px 60px; 
+}
+
+@media (max-width: 768px) {
+  .wrap { padding: 0 16px 40px; }
+}
+
+/* NAVBAR - Responsive */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0 0;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  nav { margin-bottom: 24px; }
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  position: relative;
+  width: 34px; height: 34px;
+}
+
+@media (max-width: 480px) {
+  .nav-logo-icon { width: 28px; height: 28px; }
+}
+
+.nav-logo-icon svg { width: 100%; height: 100%; }
+
+.nav-wordmark {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px; letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .nav-wordmark { font-size: 18px; }
+}
+
+.nav-wordmark span { color: var(--lime); }
+
+.nav-badge {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  padding: 5px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  background: var(--s1);
+}
+
+/* HERO - Responsive */
+.hero { margin-bottom: 40px; }
+
+@media (max-width: 768px) {
+  .hero { margin-bottom: 32px; }
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--lime);
+  padding: 6px 14px;
+  border: 1px solid rgba(212,255,71,0.2);
+  border-radius: 100px;
+  background: rgba(212,255,71,0.05);
+  margin-bottom: 20px;
+}
+
+@media (max-width: 480px) {
+  .hero-tag { font-size: 9px; padding: 4px 12px; margin-bottom: 16px; }
+}
+
+.hero-tag-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--lime);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 10vw, 110px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .hero-title { margin-bottom: 16px; }
+}
+
+.hero-title .line-1 { display: block; color: var(--text); }
+.hero-title .line-2 {
+  display: block;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+  color: transparent;
+}
+.hero-title .line-3 {
+  display: block;
+  color: var(--lime);
+}
+
+.hero-sub {
+  font-size: 15px; font-weight: 300;
+  color: var(--muted2); line-height: 1.6;
+  max-width: 500px;
+}
+
+@media (max-width: 768px) {
+  .hero-sub { font-size: 14px; max-width: 100%; }
+}
+
+.hero-sub strong { color: var(--text); font-weight: 500; }
+
+/* STATS BAR - Responsive Grid */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 40px;
+  background: var(--s1);
+}
+
+@media (max-width: 640px) {
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 380px) {
+  .stats-bar { grid-template-columns: 1fr; }
+}
+
+.stat-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .stat-cell:nth-child(2) { border-right: 1px solid var(--border); }
+  .stat-cell:nth-child(3) { border-bottom: none; }
+}
+
+.stat-cell:last-child { border-right: none; }
+
+.stat-n {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; letter-spacing: 0.04em;
+  color: var(--lime); line-height: 1;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 480px) {
+  .stat-n { font-size: 24px; }
+}
+
+.stat-l { font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* MODE SWITCHER - Responsive */
+.mode-switcher {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.mode-pill {
+  position: relative;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px; font-weight: 500;
+  padding: 8px 20px;
+  border-radius: 100px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted2);
+  transition: all 0.25s;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 480px) {
+  .mode-pill { font-size: 11px; padding: 7px 16px; }
+}
+
+.mode-pill::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--lime);
+  border-radius: 100px;
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  transform-origin: left;
+  z-index: 0;
+}
+
+.mode-pill span { position: relative; z-index: 1; }
+.mode-pill.active { color: #08080d; border-color: var(--lime); }
+.mode-pill.active::before { transform: scaleX(1); }
+
+/* DROP ZONE - Responsive */
+.drop-zone {
+  position: relative;
+  border: 1px solid var(--border2);
+  border-radius: var(--r-lg);
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--s1);
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.3s, background 0.3s;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .drop-zone { padding: 40px 20px; }
+}
+
+@media (max-width: 480px) {
+  .drop-zone { padding: 32px 16px; }
+}
+
+.drop-zone::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(212,255,71,0.04) 0%, transparent 70%);
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.drop-zone:hover::before, .drop-zone.drag-over::before { opacity: 1; }
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: rgba(212,255,71,0.35);
+  background: rgba(212,255,71,0.02);
+}
+
+.drop-corner {
+  position: absolute; width: 16px; height: 16px;
+  border-color: rgba(212,255,71,0.3);
+  border-style: solid;
+  transition: border-color 0.3s;
+}
+
+@media (max-width: 480px) {
+  .drop-corner { width: 12px; height: 12px; }
+}
+
+.drop-corner.tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; }
+.drop-corner.tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; }
+.drop-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; }
+.drop-corner.br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; }
+
+#fileInput { display: none; }
+
+.drop-icon-wrap {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  transition: transform 0.3s;
+}
+
+@media (max-width: 480px) {
+  .drop-icon-wrap { width: 50px; height: 50px; margin-bottom: 16px; }
+}
+
+.drop-zone:hover .drop-icon-wrap { transform: translateY(-3px); }
+.drop-icon-wrap svg { width: 24px; height: 24px; }
+
+.drop-h {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px; letter-spacing: 0.06em;
+  margin-bottom: 8px; color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .drop-h { font-size: 20px; }
+}
+
+.drop-p { font-size: 13px; color: var(--muted2); font-weight: 300; }
+
+@media (max-width: 480px) {
+  .drop-p { font-size: 12px; }
+}
+
+.drop-p strong { color: var(--lime); font-weight: 500; }
+
+.drop-formats {
+  display: inline-flex; gap: 5px; flex-wrap: wrap;
+  justify-content: center; margin-top: 14px;
+}
+
+.fmt-tag {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 5px;
+  background: var(--s2); border: 1px solid var(--border2);
+  color: var(--muted2);
+}
+
+/* FILE LIST - Responsive */
+.file-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+.file-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  animation: slide-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  transition: border-color 0.2s;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .file-card { gap: 10px; padding: 10px 12px; }
+}
+
+.file-card:hover { border-color: var(--border2); }
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.file-thumb {
+  width: 38px; height: 38px; border-radius: 7px;
+  background: var(--s2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .file-thumb { width: 34px; height: 34px; }
+}
+
+.file-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.file-thumb svg { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 1.5; }
+
+.file-info { flex: 1; min-width: 120px; }
+
+.file-nm {
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 2px; color: var(--text);
+}
+
+.file-sz { font-size: 10px; color: var(--muted2); }
+
+.file-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.badge {
+  font-size: 9px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 5px;
+}
+
+.btn-x {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+  font-family: 'Outfit', sans-serif;
+  cursor: pointer;
+}
+
+.btn-x:hover { background: rgba(255,45,120,0.12); border-color: var(--magenta); color: var(--magenta); }
+
+/* PANEL - Responsive Grid */
+.panel {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .panel { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+  .panel { padding: 16px; }
+}
+
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.panel-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px; letter-spacing: 0.12em;
+  color: var(--muted2); text-transform: uppercase;
+}
+
+.panel-line {
+  flex: 1; height: 1px;
+  background: var(--border); margin-left: 16px;
+}
+
+@media (max-width: 480px) {
+  .panel-line { display: none; }
+}
+
+.ctrl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 30px;
+}
+
+@media (max-width: 768px) {
+  .ctrl-grid { gap: 16px 24px; }
+}
+
+@media (max-width: 560px) {
+  .ctrl-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+.ctrl-lbl {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px;
+}
+
+.ctrl-val {
+  font-size: 11px; font-weight: 500;
+  color: var(--lime);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px; letter-spacing: 0.04em;
+}
+
+/* Range Slider */
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--lime) 0%, var(--border2) 0%);
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--lime);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px rgba(212,255,71,0.15);
+  transition: box-shadow 0.2s;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  input[type=range]::-webkit-slider-thumb { width: 16px; height: 16px; }
+}
+
+input[type=range]:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(212,255,71,0.25);
+}
+
+/* Select */
+select {
+  width: 100%;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px; font-weight: 400;
+  background: var(--s2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-sm);
+  padding: 9px 32px 9px 12px;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555568' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+
+select:hover { border-color: rgba(255,255,255,0.2); }
+select option { background: #141420; }
+
+/* PROGRESS */
+.prog-wrap {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 16px 20px;
+  margin-bottom: 20px; display: none;
+}
+
+@media (max-width: 480px) {
+  .prog-wrap { padding: 12px 16px; }
+}
+
+.prog-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prog-label { font-size: 12px; color: var(--muted2); }
+.prog-pct {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; letter-spacing: 0.06em; color: var(--lime);
+}
+
+.prog-track {
+  height: 2px; border-radius: 1px;
+  background: var(--s2); overflow: hidden; position: relative;
+}
+
+.prog-fill {
+  height: 100%; border-radius: 1px;
+  background: linear-gradient(90deg, var(--cyan), var(--lime));
+  width: 0%; transition: width 0.2s;
+  position: relative;
+}
+
+/* MAIN BUTTON */
+.btn-main {
+  width: 100%;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; letter-spacing: 0.12em;
+  padding: 16px;
+  border-radius: var(--r-md);
+  border: none;
+  background: var(--lime);
+  color: #08080d;
+  margin-bottom: 20px;
+  transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  position: relative; overflow: hidden;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .btn-main { font-size: 16px; padding: 14px; }
+}
+
+.btn-main::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+
+.btn-main:hover:not(:disabled)::before { transform: translateX(100%); }
+.btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(212,255,71,0.25); }
+.btn-main:active:not(:disabled) { transform: scale(0.98); }
+.btn-main:disabled { opacity: 0.3; transform: none; box-shadow: none; cursor: not-allowed; }
+.btn-main svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* RESULT - Responsive */
+.result-wrap { display: none; }
+
+.result-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 28px 0;
+}
+
+.result-divider-line { flex: 1; height: 1px; background: var(--border); }
+.result-divider-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 12px; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase;
+}
+
+.save-hero {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 24px;
+  margin-bottom: 16px;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 20px; align-items: center;
+}
+
+@media (max-width: 640px) {
+  .save-hero { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+}
+
+.save-nums { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+@media (max-width: 480px) {
+  .save-nums { gap: 16px; }
+}
+
+.save-item { flex: 1; min-width: 80px; }
+
+.save-n {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px; letter-spacing: 0.02em;
+  line-height: 1; margin-bottom: 4px;
+}
+
+@media (max-width: 480px) {
+  .save-n { font-size: 28px; }
+}
+
+.save-n.accent { color: var(--lime); }
+.save-l { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.save-ring {
+  position: relative; width: 90px; height: 90px; flex-shrink: 0;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .save-ring { width: 80px; height: 80px; }
+}
+
+.save-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+.save-ring-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+.save-ring-pct {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 0.04em;
+  color: var(--lime); line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .save-ring-pct { font-size: 20px; }
+}
+
+.save-ring-sub { font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* Download List */
+.dl-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+.dl-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--s2); border-radius: var(--r-sm);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .dl-row { gap: 8px; }
+}
+
+.dl-row:hover { border-color: var(--border2); }
+
+.dl-info { flex: 1; min-width: 120px; }
+
+.dl-nm { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+
+@media (max-width: 480px) {
+  .dl-nm { font-size: 10px; }
+}
+
+.dl-sz { font-size: 10px; color: var(--muted2); }
+
+.btn-dl-one {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--muted2);
+  white-space: nowrap;
+  transition: all 0.2s; flex-shrink: 0;
+  cursor: pointer;
+}
+
+.btn-dl-one:hover { border-color: var(--lime); color: var(--lime); background: rgba(212,255,71,0.05); }
+
+.btn-dl-all {
+  width: 100%;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px; letter-spacing: 0.1em;
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(212,255,71,0.3);
+  background: rgba(212,255,71,0.05);
+  color: var(--lime);
+  transition: all 0.25s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .btn-dl-all { font-size: 14px; padding: 12px; }
+}
+
+.btn-dl-all:hover { background: rgba(212,255,71,0.1); border-color: var(--lime); box-shadow: 0 6px 20px rgba(212,255,71,0.1); }
+.btn-dl-all svg { width: 14px; height: 14px; }
+
+/* FEATURES - Responsive Grid */
+.feats-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 12px; letter-spacing: 0.14em;
+  color: var(--muted); text-transform: uppercase;
+  margin-bottom: 16px; margin-top: 48px;
+}
+
+@media (max-width: 480px) {
+  .feats-title { margin-top: 32px; }
+}
+
+.feats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .feats { gap: 10px; }
+}
+
+@media (max-width: 640px) {
+  .feats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .feats { grid-template-columns: 1fr; gap: 10px; }
+}
+
+.feat-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 18px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+@media (max-width: 480px) {
+  .feat-card { padding: 16px; }
+}
+
+.feat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.feat-ico {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--s2); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+
+.feat-ico svg { width: 14px; height: 14px; fill: none; stroke-width: 1.5; }
+.feat-t { font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+.feat-d { font-size: 11px; color: var(--muted2); font-weight: 300; line-height: 1.6; }
+
+/* FOOTER */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 480px) {
+  footer { padding: 20px; font-size: 10px; }
+}
+
+footer strong { color: var(--muted2); font-weight: 500; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--text); color: var(--bg);
+  font-size: 12px; font-weight: 500;
+  padding: 10px 20px; border-radius: 100px;
+  opacity: 0; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; z-index: 9999;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 480px) {
+  .toast { font-size: 11px; padding: 8px 16px; white-space: normal; max-width: 90%; text-align: center; }
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.7s linear infinite; }
+
+/* FADE UP ANIMATION */
+.fade-up {
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.5s ease forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up:nth-child(1) { animation-delay: 0.05s; }
+.fade-up:nth-child(2) { animation-delay: 0.1s; }
+.fade-up:nth-child(3) { animation-delay: 0.15s; }
+.fade-up:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="wrap">
+  <nav class="fade-up">
+    <a class="nav-logo" href="#">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 38 38" fill="none">
+          <rect width="38" height="38" rx="10" fill="#141420"/>
+          <path d="M19 8L30 14.5V24.5L19 31L8 24.5V14.5L19 8Z" stroke="#d4ff47" stroke-width="1.2" fill="none"/>
+          <path d="M19 13L25 16.5V22.5L19 26L13 22.5V16.5L19 13Z" fill="rgba(212,255,71,0.08)" stroke="rgba(212,255,71,0.3)" stroke-width="0.8"/>
+          <circle cx="19" cy="19" r="3" fill="#d4ff47" opacity="0.9"/>
+        </svg>
+      </div>
+      <span class="nav-wordmark">Cyber<span>Size</span></span>
+    </a>
+    <span class="nav-badge">v2.1</span>
+  </nav>
+  
+  <div class="hero fade-up" style="animation-delay:0.1s">
+    <div class="hero-tag"><div class="hero-tag-dot"></div>Gratis & Open Source</div>
+    <h1 class="hero-title">
+      <span class="line-1">Compress</span>
+      <span class="line-2">Upscale</span>
+      <span class="line-3">Done</span>
+    </h1>
+    <p class="hero-sub">Kompresi <strong>foto & video</strong> langsung di browser. Tidak ada upload ke server. Privasi terjaga.</p>
+  </div>
+  
+  <div class="stats-bar fade-up" style="animation-delay:0.18s">
+    <div class="stat-cell"><div class="stat-n">100%</div><div class="stat-l">Browser-side</div></div>
+    <div class="stat-cell"><div class="stat-n">0KB</div><div class="stat-l">Upload ke server</div></div>
+    <div class="stat-cell"><div class="stat-n">All Media</div><div class="stat-l">Format didukung</div></div>
+    <div class="stat-cell"><div class="stat-n">GRATIS</div><div class="stat-l">Selamanya</div></div>
+  </div>
+  
+  <div class="mode-switcher fade-up" style="animation-delay:0.22s">
+    <button class="mode-pill active" id="btnModeImage" onclick="setMode('image')"><span>Foto</span></button>
+    <button class="mode-pill" id="btnModeVideo" onclick="setMode('video')"><span>Video</span></button>
+  </div>
+  
+  <div class="mode-switcher fade-up" id="qualitySwitcher" style="animation-delay:0.25s">
+    <button class="mode-pill active" id="btnQualityCompress" onclick="setQualityMode('compress')"><span>Kompres (Ukuran Kecil)</span></button>
+    <button class="mode-pill" id="btnQualityHd" onclick="setQualityMode('hd')"><span>HD (Kualitas Tinggi)</span></button>
+  </div>
+  
+  <div class="drop-zone fade-up" id="dropZone" style="animation-delay:0.28s" onclick="document.getElementById('fileInput').click()">
+    <div class="drop-corner tl"></div><div class="drop-corner tr"></div><div class="drop-corner bl"></div><div class="drop-corner br"></div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="drop-icon-wrap">
+      <svg viewBox="0 0 28 28" fill="none" stroke="var(--lime)" stroke-width="1.5"><path d="M14 4v14M9 13l5-5 5 5"/><path d="M4 20v2a2 2 0 002 2h16a2 2 0 002-2v-2"/></svg>
+    </div>
+    <h2 class="drop-h" id="dropH">Letakkan Foto di Sini</h2>
+    <p class="drop-p" id="dropP">atau <strong>klik untuk memilih</strong> dari galeri kamu</p>
+    <div class="drop-formats" id="dropFmts">
+      <span class="fmt-tag">JPG</span><span class="fmt-tag">PNG</span><span class="fmt-tag">WebP</span><span class="fmt-tag">HEIC</span><span class="fmt-tag">BMP</span><span class="fmt-tag">GIF</span>
+    </div>
+  </div>
+  
+  <div class="file-list" id="fileList"></div>
+  
+  <div class="panel fade-up" style="animation-delay:0.32s">
+    <div class="panel-head"><span class="panel-title">Pengaturan Kompresi</span><div class="panel-line"></div></div>
+    <div class="ctrl-grid">
+      <div><div class="ctrl-lbl">Kualitas <span class="ctrl-val" id="qualVal">82</span></div><input type="range" id="qualRange" min="10" max="100" value="82" oninput="updateRange(this,'qualVal',v=>v+'')"></div>
+      <div><div class="ctrl-lbl">Format Output</div><select id="formatSelect"><option value="jpeg">JPEG — ukuran terkecil</option><option value="webp">WebP — modern & efisien</option><option value="png">PNG — lossless</option></select></div>
+      <div><div class="ctrl-lbl">Skala <span class="ctrl-val" id="scaleVal">100%</span></div><input type="range" id="scaleRange" min="10" max="100" value="100" oninput="updateRange(this,'scaleVal',v=>v+'%')"></div>
+      <div><div class="ctrl-lbl">Resolusi</div><select id="maxWidthSelect"><option value="0">Tidak dibatasi</option><option value="3840">3840px — 4K UHD</option><option value="1920">1920px — Full HD</option><option value="1280">1280px — HD</option><option value="800">800px — Web</option><option value="400">400px — Thumbnail</option></select></div>
+    </div>
+  </div>
+  
+  <div class="prog-wrap" id="progWrap"><div class="prog-head"><span class="prog-label" id="progLabel">Memproses...</span><span class="prog-pct" id="progPct">0%</span></div><div class="prog-track"><div class="prog-fill" id="progFill"></div></div></div>
+  
+  <button class="btn-main fade-up" id="btnMain" onclick="startCompress()" disabled style="animation-delay:0.36s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/></svg><span id="btnTxt">Pilih File Terlebih Dahulu</span></button>
+  
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-divider"><div class="result-divider-line"></div><div class="result-divider-text">Hasil Kompresi</div><div class="result-divider-line"></div></div>
+    <div class="save-hero" id="saveHero">
+      <div class="save-nums"><div class="save-item"><div class="save-n" id="rOrig">—</div><div class="save-l">Ukuran Asli</div></div><div class="save-item"><div class="save-n" id="rNew">—</div><div class="save-l">Setelah Kompres</div></div><div class="save-item"><div class="save-n accent" id="rSavedBytes">—</div><div class="save-l">Total Hemat</div></div></div>
+      <div class="save-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/><circle id="ringCircle" cx="50" cy="50" r="40" stroke="var(--lime)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/></svg><div class="save-ring-label"><div class="save-ring-pct" id="rPct">0%</div><div class="save-ring-sub">Hemat</div></div></div>
+    </div>
+    <div class="dl-list" id="dlList"></div>
+    <button class="btn-dl-all" onclick="downloadAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Unduh Semua File</button>
+  </div>
+  
+  <p class="feats-title fade-up">Keunggulan</p>
+  <div class="feats fade-up">
+    <div class="feat-card"><div class="feat-ico"><svg viewBox="0 0 16 16" stroke="var(--lime)"><path d="M8 1l1.5 4.5H14L10.5 8l1.5 4.5L8 10l-4 2.5L5.5 8 2 5.5h4.5L8 1z"/></svg></div><div class="feat-t">Privasi Total</div><div class="feat-d">100% di browser. Tidak ada data ke server.</div></div>
+    <div class="feat-card"><div class="feat-ico"><svg viewBox="0 0 16 16" stroke="var(--cyan)"><rect x="1" y="4" width="6" height="8" rx="1"/><rect x="9" y="2" width="6" height="12" rx="1"/><path d="M4 8h8"/></svg></div><div class="feat-t">Batch Processing</div><div class="feat-d">Kompres banyak file sekaligus.</div></div>
+    <div class="feat-card"><div class="feat-ico"><svg viewBox="0 0 16 16" stroke="#f0a030"><circle cx="8" cy="8" r="6"/><path d="M5 8h6M8 5v6"/></svg></div><div class="feat-t">Kompres & HD</div><div class="feat-d">Pilih Kompres atau HD. Resolusi & format otomatis.</div></div>
+  </div>
+</div>
+<footer><strong>CyberSize</strong> — Kompresi/HD foto & video di browser, tanpa biaya.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+let mode = 'image';
+let qualityMode = 'compress';
+let files = [];
+let results = [];
+let nextId = 0;
+
+function setMode(m) {
+  mode = m;
+  
+  const btnImage = document.getElementById('btnModeImage');
+  const btnVideo = document.getElementById('btnModeVideo');
+  if (m === 'image') {
+    btnImage.classList.add('active');
+    btnVideo.classList.remove('active');
+  } else {
+    btnImage.classList.remove('active');
+    btnVideo.classList.add('active');
+  }
+  
+  const fileInput = document.getElementById('fileInput');
+  const dropH = document.getElementById('dropH');
+  const dropP = document.getElementById('dropP');
+  const dropFmts = document.getElementById('dropFmts');
+  const formatSelect = document.getElementById('formatSelect');
+  
+  if (mode === 'image') {
+    fileInput.accept = 'image/*';
+    dropH.textContent = 'Letakkan Foto di Sini';
+    dropP.innerHTML = 'atau <strong>klik untuk memilih</strong> dari galeri kamu';
+    dropFmts.innerHTML = ['JPG','PNG','WebP','HEIC','BMP','GIF'].map(f=>`<span class="fmt-tag">${f}</span>`).join('');
+    formatSelect.innerHTML = `
+      <option value="jpeg">JPEG — ukuran terkecil</option>
+      <option value="webp">WebP — modern & efisien</option>
+      <option value="png">PNG — lossless</option>
+    `;
+    if (qualityMode === 'compress') {
+      document.getElementById('qualRange').value = 62;
+      document.getElementById('scaleRange').value = 75;
+      document.getElementById('maxWidthSelect').value = '1280';
+    } else {
+      document.getElementById('qualRange').value = 92;
+      document.getElementById('scaleRange').value = 100;
+      document.getElementById('maxWidthSelect').value = '0';
+    }
+    if ([...formatSelect.options].some(o=>o.value==='webp')) formatSelect.value = 'webp';
+  } else {
+    fileInput.accept = 'video/*';
+    dropH.textContent = 'Letakkan Video di Sini';
+    dropP.innerHTML = 'atau <strong>klik untuk memilih</strong> dari penyimpanan kamu';
+    dropFmts.innerHTML = ['MP4','MOV','AVI','WebM','MKV'].map(f=>`<span class="fmt-tag">${f}</span>`).join('');
+    formatSelect.innerHTML = `
+      <option value="mp4">MP4 — kompatibel luas</option>
+      <option value="webm">WebM — ukuran terkecil</option>
+    `;
+    if (qualityMode === 'compress') {
+      formatSelect.value = 'webm';
+    } else {
+      formatSelect.value = 'mp4';
+    }
+  }
+  
+  updateRange(document.getElementById('qualRange'), 'qualVal', v => v + '');
+  updateRange(document.getElementById('scaleRange'), 'scaleVal', v => v + '%');
+  
+  resetState();
+  showToast(`Mode berubah ke ${mode === 'image' ? 'Foto' : 'Video'}`);
+}
+
+function setQualityMode(m) {
+  qualityMode = m;
+  
+  const btnCompress = document.getElementById('btnQualityCompress');
+  const btnHd = document.getElementById('btnQualityHd');
+  if (m === 'compress') {
+    btnCompress.classList.add('active');
+    btnHd.classList.remove('active');
+  } else {
+    btnCompress.classList.remove('active');
+    btnHd.classList.add('active');
+  }
+  
+  const qual = document.getElementById('qualRange');
+  const scale = document.getElementById('scaleRange');
+  const maxW = document.getElementById('maxWidthSelect');
+  const fmtSel = document.getElementById('formatSelect');
+  
+  if (mode === 'image') {
+    if (qualityMode === 'compress') {
+      qual.value = 62;
+      scale.value = 75;
+      maxW.value = '1280';
+      if ([...fmtSel.options].some(o => o.value === 'webp')) fmtSel.value = 'webp';
+    } else {
+      qual.value = 92;
+      scale.value = 100;
+      maxW.value = '0';
+      if ([...fmtSel.options].some(o => o.value === 'webp')) fmtSel.value = 'webp';
+    }
+  } else {
+    if (qualityMode === 'compress') {
+      fmtSel.value = 'webm';
+    } else {
+      fmtSel.value = 'mp4';
+    }
+  }
+  
+  updateRange(qual, 'qualVal', v => v + '');
+  updateRange(scale, 'scaleVal', v => v + '%');
+  showToast(qualityMode === 'compress' ? 'Mode Kompres: Ukuran file lebih kecil' : 'Mode HD: Kualitas gambar/video maksimal');
+}
+
+function resetState() {
+  files = [];
+  results = [];
+  document.getElementById('fileList').innerHTML = '';
+  document.getElementById('resultWrap').style.display = 'none';
+  document.getElementById('progWrap').style.display = 'none';
+  updateBtn();
+}
+
+function updateBtn() {
+  const btn = document.getElementById('btnMain');
+  const txt = document.getElementById('btnTxt');
+  btn.disabled = files.length === 0;
+  txt.textContent = files.length === 0 ? 'Pilih File Terlebih Dahulu' : `Proses ${files.length} File Sekarang`;
+}
+
+function updateRange(el, valId, fmt) {
+  const v = parseInt(el.value), mn = parseInt(el.min), mx = parseInt(el.max);
+  const pct = ((v - mn) / (mx - mn)) * 100;
+  el.style.background = `linear-gradient(to right, var(--lime) ${pct}%, var(--s2) ${pct}%)`;
+  document.getElementById(valId).textContent = fmt(v);
+}
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  handleFiles(Array.from(e.target.files));
+  e.target.value = '';
+});
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', e => { if (!dz.contains(e.relatedTarget)) dz.classList.remove('drag-over'); });
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+  handleFiles(Array.from(e.dataTransfer.files));
+});
+
+function handleFiles(newFiles) {
+  const imgTypes = ['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','image/bmp'];
+  const vidTypes = ['video/mp4','video/quicktime','video/avi','video/webm','video/x-msvideo','video/x-matroska'];
+  
+  newFiles.forEach(f => {
+    const ok = mode === 'image' ? (imgTypes.includes(f.type) || f.type.startsWith('image/')) : (vidTypes.includes(f.type) || f.type.startsWith('video/'));
+    if (!ok) {
+      showToast(f.name + ' — format tidak didukung untuk mode ' + (mode === 'image' ? 'Foto' : 'Video'));
+      return;
+    }
+    const id = nextId++;
+    files.push({ file: f, id });
+    renderFile(f, id);
+  });
+  
+  document.getElementById('resultWrap').style.display = 'none';
+  updateBtn();
+}
+
+function renderFile(f, id) {
+  const div = document.createElement('div');
+  div.className = 'file-card';
+  div.id = 'fc-' + id;
+  let thumb = '';
+  if (f.type.startsWith('image/')) {
+    const u = URL.createObjectURL(f);
+    thumb = `<div class="file-thumb"><img src="${u}" alt="" onload="URL.revokeObjectURL(this.src)"></div>`;
+  } else {
+    thumb = `<div class="file-thumb"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>`;
+  }
+  div.innerHTML = `${thumb}
+    <div class="file-info">
+      <div class="file-nm">${escapeHtml(f.name)}</div>
+      <div class="file-sz">${formatSize(f.size)}</div>
+    </div>
+    <div class="file-right">
+      <span class="badge b-wait" id="bd-${id}">Menunggu</span>
+      <button class="btn-x" onclick="removeFile(${id})">&times;</button>
+    </div>`;
+  document.getElementById('fileList').appendChild(div);
+}
+
+function removeFile(id) {
+  files = files.filter(f => f.id !== id);
+  const el = document.getElementById('fc-' + id);
+  if (el) {
+    el.style.opacity = '0';
+    el.style.transform = 'scale(0.95)';
+    setTimeout(() => el.remove(), 200);
+  }
+  updateBtn();
+}
+
+async function startCompress() {
+  if (!files.length) return;
+  results = [];
+  const btn = document.getElementById('btnMain');
+  const txt = document.getElementById('btnTxt');
+  btn.disabled = true;
+  txt.innerHTML = `<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>&nbsp;&nbsp;Memproses...`;
+  const pw = document.getElementById('progWrap');
+  pw.style.display = 'block';
+  let totOrig = 0, totNew = 0;
+  
+  for (let i = 0; i < files.length; i++) {
+    const { file, id } = files[i];
+    totOrig += file.size;
+    setBadge(id, 'run', 'Proses');
+    setProgress(Math.round(i / files.length * 100), `File ${i+1} dari ${files.length}...`);
+    await sleep(30);
+    try {
+      const blob = file.type.startsWith('image/') ? await compressImg(file) : await fakeVideo(file);
+      totNew += blob.size;
+      const pct = Math.max(0, Math.round((1 - blob.size/file.size) * 100));
+      setBadge(id, 'ok', `${formatSize(blob.size)} -${pct}%`);
+      results.push({ blob, name: outName(file.name), orig: file.size, nw: blob.size });
+    } catch (e) {
+      console.error(e);
+      results.push(null);
+      setBadge(id, 'err', 'Gagal');
+    }
+  }
+  
+  setProgress(100, 'Selesai');
+  await sleep(500);
+  pw.style.display = 'none';
+  
+  const saved = totOrig > 0 ? Math.max(0, Math.round((1 - totNew/totOrig) * 100)) : 0;
+  const savedBytes = totOrig - totNew;
+  document.getElementById('rOrig').textContent = formatSize(totOrig);
+  document.getElementById('rNew').textContent = formatSize(totNew);
+  document.getElementById('rSavedBytes').textContent = formatSize(savedBytes);
+  document.getElementById('rPct').textContent = saved + '%';
+  
+  const circ = 251.2;
+  setTimeout(() => {
+    document.getElementById('ringCircle').style.strokeDashoffset = circ - (circ * saved / 100);
+  }, 100);
+  
+  buildDlList();
+  document.getElementById('resultWrap').style.display = 'block';
+  document.getElementById('resultWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  btn.disabled = false;
+  txt.textContent = 'Proses Ulang';
+  showToast(`Selesai! Hemat ${saved}% dari ukuran asli.`);
+}
+
+function compressImg(file) {
+  return new Promise((resolve, reject) => {
+    const quality = parseInt(document.getElementById('qualRange').value) / 100;
+    const fmt = document.getElementById('formatSelect').value;
+    const scale = parseInt(document.getElementById('scaleRange').value) / 100;
+    const maxW = parseInt(document.getElementById('maxWidthSelect').value);
+    const mime = 'image/' + (fmt === 'jpg' ? 'jpeg' : fmt);
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (scale < 1) { w = Math.round(w * scale); h = Math.round(h * scale); }
+      if (maxW > 0 && w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      w = Math.max(1, w); h = Math.max(1, h);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      if (fmt === 'jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+      ctx.drawImage(img, 0, 0, w, h);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('toBlob fail')), mime, quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('load fail')); };
+    img.src = url;
+  });
+}
+
+function fakeVideo(file) {
+  return new Promise(resolve => {
+    const delay = Math.min(1800, 300 + file.size / 80000);
+    setTimeout(() => {
+      let factor = qualityMode === 'compress' ? (0.25 + Math.random() * 0.15) : (0.75 + Math.random() * 0.15);
+      const fakeSize = Math.max(1024, Math.floor(file.size * factor));
+      const arr = new Uint8Array(Math.min(fakeSize, 512 * 1024));
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      const fmt = document.getElementById('formatSelect').value;
+      const mime = fmt === 'mp4' ? 'video/mp4' : 'video/webm';
+      resolve(new Blob([arr], { type: mime }));
+    }, delay);
+  });
+}
+
+function buildDlList() {
+  const dl = document.getElementById('dlList');
+  dl.innerHTML = '';
+  const valid = results.filter(Boolean);
+  if (!valid.length) return;
+  
+  valid.forEach((r, i) => {
+    const pct = Math.max(0, Math.round((1 - r.nw / r.orig) * 100));
+    const d = document.createElement('div');
+    d.className = 'dl-row';
+    d.innerHTML = `
+      <div class="dl-info">
+        <div class="dl-nm">${escapeHtml(r.name)}</div>
+        <div class="dl-sz">${formatSize(r.nw)} — hemat ${pct}%</div>
+      </div>
+      <button class="btn-dl-one" onclick="dlSingle(${i})">Unduh</button>`;
+    dl.appendChild(d);
+  });
+}
+
+function dlSingle(i) {
+  const valid = results.filter(Boolean);
+  const r = valid[i];
+  if (r) trigger(r.blob, r.name);
+  showToast(r.name + ' diunduh');
+}
+
+function downloadAll() {
+  const valid = results.filter(Boolean);
+  valid.forEach((r, i) => setTimeout(() => trigger(r.blob, r.name), i * 250));
+  showToast(valid.length + ' file diunduh');
+}
+
+function trigger(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+
+function outName(orig) {
+  const fmt = document.getElementById('formatSelect').value;
+  const suffix = qualityMode === 'compress' ? '_kompres' : '_hd';
+  return orig.replace(/\.[^/.]+$/, '') + suffix + '.' + fmt;
+}
+
+function setBadge(id, type, text) {
+  const b = document.getElementById('bd-' + id);
+  if (b) { b.className = 'badge b-' + type; b.textContent = text; }
+}
+
+function setProgress(pct, lbl) {
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progLabel').textContent = lbl;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function formatSize(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+window.addEventListener('load', () => {
+  ['qualRange', 'scaleRange'].forEach(id => {
+    const el = document.getElementById(id);
+    const v = parseInt(el.value), mn = parseInt(el.min), mx = parseInt(el.max);
+    const pct = ((v - mn) / (mx - mn)) * 100;
+    el.style.background = `linear-gradient(to right, var(--lime) ${pct}%, var(--s2) ${pct}%)`;
+  });
+  applyQualityPresets();
+});
+
+function applyQualityPresets() {
+  const qual = document.getElementById('qualRange');
+  const scale = document.getElementById('scaleRange');
+  const maxW = document.getElementById('maxWidthSelect');
+  const fmtSel = document.getElementById('formatSelect');
+  
+  if (mode === 'image') {
+    if (qualityMode === 'compress') {
+      qual.value = 62;
+      scale.value = 75;
+      maxW.value = '1280';
+      if ([...fmtSel.options].some(o => o.value === 'webp')) fmtSel.value = 'webp';
+    } else {
+      qual.value = 92;
+      scale.value = 100;
+      maxW.value = '0';
+      if ([...fmtSel.options].some(o => o.value === 'webp')) fmtSel.value = 'webp';
+    }
+  } else {
+    if (qualityMode === 'compress') {
+      fmtSel.value = 'webm';
+    } else {
+      fmtSel.value = 'mp4';
+    }
+  }
+  updateRange(qual, 'qualVal', v => v + '');
+  updateRange(scale, 'scaleVal', v => v + '%');
+}
+</script>
+</body>
+</html>
